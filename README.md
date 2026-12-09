@@ -78,6 +78,16 @@ The Qt studio uses the actual AV Scan and AV scanAR palette: champagne `#BAA164`
 
 Reference implementations: [AV Scan](https://github.com/callen0817/av-scan/blob/main/gui/qml/AppWindow.qml) and [AV scanAR](https://github.com/callen0817/av-scanar/blob/main/src/scanhub_gui/scanhub_app.py). They are design references, not runtime dependencies.
 
+## Optional Revit Add-in (AV Tools, Revit 2024 – Current)
+
+AV Snap is a **standalone desktop application** that runs independently with no Revit installation required. For teams working in Autodesk Revit, this repository also includes an optional native C# Revit add-in in [`revit-addin/`](revit-addin/README.md) that integrates into the shared **`AV Tools`** ribbon tab (alongside [NX Xplode](https://github.com/callen0817/av-tools-xnf) and [AV Orch](https://github.com/callen0817/av-tools-orcha)) under the **`Snap`** panel:
+
+- **Reuses or creates `AV Tools`**: adds **`Snap`** to an existing `AV Tools` ribbon if installed, or creates `AV Tools` if not, and automatically cleans up any legacy standalone `AV Snap` ribbon.
+- **Multi-version native support**: builds for Revit 2024 (`net48`), Revit 2025–2026 (`net8.0-windows`), and Revit 2027+ (`net10.0-windows`).
+- **Two-way generic alignment**: supports both **Model → Point Cloud** (moving one or more Revit links locked together onto a fixed point cloud) and **Point Cloud → Model** (moving one or more point clouds onto the fixed host model or Revit links) for any project via 360° Auto-Align, Control Points, or Manual / `.alignment.json` import & export.
+
+Run `revit-addin\install_revit_addin.bat` on Windows to install (and `revit-addin\uninstall_revit_addin.bat` to remove only AV Snap while preserving other AV Tools).
+
 ## Ownership
 
 Copyright (c) 2026. All rights reserved. Third-party components retain their respective licences.
