@@ -20,6 +20,8 @@ def main():
         from src.desktop_worker import main as run
         run(sys.argv[2:]); return 0
     try:
+        # On Windows, Open3D's native pybind extension must initialize before PyQt5 loads its bundled CRT/OpenGL DLLs.
+        import open3d  # noqa: F401
         from PyQt5.QtCore import Qt,QTimer
         from PyQt5.QtWidgets import QApplication
         QApplication.setAttribute(Qt.AA_EnableHighDpiScaling,True)
