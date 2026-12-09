@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -52,6 +53,8 @@ class IOTests(unittest.TestCase):
             np.testing.assert_allclose(second.points,pc.points)
             self.assertEqual(io.cache_hits,1)
             pc.translate([10,0,0]); o3d.io.write_point_cloud(path,pc)
+            st = os.stat(path)
+            os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000_000))
             np.testing.assert_allclose(io.load_dataset(path).points,pc.points)
 
     def test_unsupported_and_invalid_exports_do_not_create_files(self):
