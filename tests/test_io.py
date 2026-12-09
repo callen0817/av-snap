@@ -20,7 +20,7 @@ class IOTests(unittest.TestCase):
             self.assertEqual(len(pc.points),6)
             np.testing.assert_allclose(np.asarray(pc.points)[:3],np.column_stack([data['cartesianX']+10,data['cartesianY'],data['cartesianZ']]))
             np.testing.assert_allclose(np.asarray(pc.points)[3:],np.column_stack([-data['cartesianY'],data['cartesianX']+20,data['cartesianZ']]),atol=1e-8)
-            np.testing.assert_allclose(io.attributes[source]['intensity'],np.tile(data['intensity'],2))
+            np.testing.assert_allclose(io.attributes[str(Path(source).resolve())]['intensity'],np.tile(data['intensity'],2))
             t = np.eye(4); t[:3,3]=[2,3,4]
             io.export_dataset(pc,output,source,t)
             actual = IOManager().load_dataset(output)
