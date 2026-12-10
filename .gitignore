@@ -15,6 +15,9 @@ venv.bak/
 # Build and Packaging
 build/
 dist/
+revit-addin/**/bin/
+revit-addin/**/obj/
+revit-addin/dist/
 *.manifest
 *.spec.bak
 *.egg-info/

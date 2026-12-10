@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,7 +21,7 @@ class IOTests(unittest.TestCase):
             self.assertEqual(len(pc.points),6)
             np.testing.assert_allclose(np.asarray(pc.points)[:3],np.column_stack([data['cartesianX']+10,data['cartesianY'],data['cartesianZ']]))
             np.testing.assert_allclose(np.asarray(pc.points)[3:],np.column_stack([-data['cartesianY'],data['cartesianX']+20,data['cartesianZ']]),atol=1e-8)
-            np.testing.assert_allclose(io.attributes[source]['intensity'],np.tile(data['intensity'],2))
+            np.testing.assert_allclose(io.attributes[str(Path(source).resolve())]['intensity'],np.tile(data['intensity'],2))
             t = np.eye(4); t[:3,3]=[2,3,4]
             io.export_dataset(pc,output,source,t)
             actual = IOManager().load_dataset(output)
@@ -52,6 +53,8 @@ class IOTests(unittest.TestCase):
             np.testing.assert_allclose(second.points,pc.points)
             self.assertEqual(io.cache_hits,1)
             pc.translate([10,0,0]); o3d.io.write_point_cloud(path,pc)
+            st = os.stat(path)
+            os.utime(path, ns=(st.st_atime_ns, st.st_mtime_ns + 1_000_000_000))
             np.testing.assert_allclose(io.load_dataset(path).points,pc.points)
 
     def test_unsupported_and_invalid_exports_do_not_create_files(self):

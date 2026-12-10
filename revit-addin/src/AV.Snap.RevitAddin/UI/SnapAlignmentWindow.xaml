@@ -1,0 +1,495 @@
+<Window x:Class="AV.Snap.RevitAddin.UI.SnapAlignmentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AV Tools — AV Snap"
+        Width="980"
+        Height="740"
+        MinWidth="860"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="#16181D"
+        Foreground="#FCFBF8"
+        FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#FCFBF8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#FCFBF8"/>
+            <Setter Property="Margin" Value="0,3,0,3"/>
+        </Style>
+        <Style TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#FCFBF8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#23262E"/>
+            <Setter Property="Foreground" Value="#FCFBF8"/>
+            <Setter Property="BorderBrush" Value="#555047"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Height" Value="28"/>
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Background" Value="#23262E"/>
+            <Setter Property="Foreground" Value="#16181D"/>
+            <Setter Property="Padding" Value="6,4"/>
+            <Setter Property="Height" Value="28"/>
+        </Style>
+        <Style x:Key="CardBorder" TargetType="Border">
+            <Setter Property="Background" Value="#1F2229"/>
+            <Setter Property="BorderBrush" Value="#38352E"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="12"/>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#BAA164"/>
+            <Setter Property="Foreground" Value="#14161A"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#2A2D36"/>
+            <Setter Property="Foreground" Value="#FCFBF8"/>
+            <Setter Property="BorderBrush" Value="#555047"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="SmallLinkButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#E5C983"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="4,1"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header + Two-Way Direction Selector -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorder}" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="AV SNAP" FontSize="18" FontWeight="Bold" Foreground="#E5C983"/>
+                        <TextBlock x:Name="DocumentTitleText" Text=" — Active Project" FontSize="13" Foreground="#B5B2A8" Margin="8,2,0,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="DirectionSubtitleText"
+                               Text="Rigid scan-to-BIM alignment for any Revit project, model(s), and point cloud(s)."
+                               FontSize="12" Foreground="#C8C4B8" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#16181D" BorderBrush="#555047" BorderThickness="1" CornerRadius="6" Padding="8,5">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="DirModelToCloudRadio"
+                                         Content="Model → Point Cloud"
+                                         FontWeight="SemiBold"
+                                         Margin="0,0,14,0"
+                                         Checked="DirectionRadio_Changed"/>
+                            <RadioButton x:Name="DirCloudToModelRadio"
+                                         Content="Point Cloud → Model"
+                                         FontWeight="SemiBold"
+                                         Checked="DirectionRadio_Changed"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Body: Left = Project Datasets, Right = Alignment Methods -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Column: Dynamic Document Elements & Safety Controls -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="10"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Point Clouds Card -->
+                <Border Grid.Row="0" Style="{StaticResource CardBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="POINT CLOUDS IN PROJECT" FontSize="11" FontWeight="SemiBold" Foreground="#E5C983"/>
+                                <TextBlock x:Name="CloudRoleBadge" Text="ANCHOR (FIXED)" FontSize="11" FontWeight="SemiBold" Foreground="#88D498"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                <Button Content="All" Style="{StaticResource SmallLinkButton}" Click="SelectAllClouds_Click"/>
+                                <Button Content="None" Style="{StaticResource SmallLinkButton}" Click="SelectNoClouds_Click"/>
+                            </StackPanel>
+                        </Grid>
+                        <ListBox x:Name="PointCloudsListBox"
+                                 Grid.Row="1"
+                                 Background="#16181D"
+                                 BorderBrush="#33363F"
+                                 Foreground="#FCFBF8"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              Content="{Binding DisplayLabel}"
+                                              Foreground="#FCFBF8"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+
+                <!-- Revit Links / Model Card -->
+                <Border Grid.Row="2" Style="{StaticResource CardBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="REVIT LINKS / MODEL" FontSize="11" FontWeight="SemiBold" Foreground="#E5C983"/>
+                                <TextBlock x:Name="ModelRoleBadge" Text="MOVING (LOCKED TOGETHER)" FontSize="11" FontWeight="SemiBold" Foreground="#E5C983"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                                <Button Content="All" Style="{StaticResource SmallLinkButton}" Click="SelectAllLinks_Click"/>
+                                <Button Content="None" Style="{StaticResource SmallLinkButton}" Click="SelectNoLinks_Click"/>
+                            </StackPanel>
+                        </Grid>
+                        <ListBox x:Name="RevitLinksListBox"
+                                 Grid.Row="1"
+                                 Background="#16181D"
+                                 BorderBrush="#33363F"
+                                 Foreground="#FCFBF8"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                              IsEnabled="{Binding IsLoaded}"
+                                              Content="{Binding DisplayLabel}"
+                                              Foreground="#FCFBF8"/>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <CheckBox x:Name="IncludeHostModelCheck"
+                                  Grid.Row="2"
+                                  Margin="0,6,0,0"
+                                  Content="Include Host Model geometry as fixed anchor"/>
+                    </Grid>
+                </Border>
+
+                <!-- Safety & Grouping Controls -->
+                <Border Grid.Row="4" Style="{StaticResource CardBorder}">
+                    <StackPanel>
+                        <TextBlock Text="RIGID GROUP &amp; SAFETY" FontSize="11" FontWeight="SemiBold" Foreground="#E5C983" Margin="0,0,0,4"/>
+                        <CheckBox x:Name="LockRelativeCheck" Content="Keep selected moving elements locked together"/>
+                        <CheckBox x:Name="ProtectAnchorCheck" Content="Protect anchor (never unpin or move)"/>
+                        <CheckBox x:Name="PinMovingAfterCheck" Content="Pin moving elements after alignment"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Right Column: Generic Alignment Tabs -->
+            <Border Grid.Column="2" Style="{StaticResource CardBorder}">
+                <TabControl x:Name="MethodTabs" Background="#1A1D24" BorderBrush="#38352E">
+                    <!-- Tab 1: Auto-Align -->
+                    <TabItem Header="Auto-Align (360°)">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="Automatic Coarse-to-Fine Rigid Registration"
+                                           FontSize="14" FontWeight="SemiBold" Foreground="#E5C983" Margin="0,0,0,4"/>
+                                <TextBlock Text="Searches all 360° yaw orientations and XY translations (including partial overlap), then refines with robust trimmed ICP."
+                                           TextWrapping="Wrap" FontSize="12" Foreground="#B5B2A8" Margin="0,0,0,12"/>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="175"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="36"/>
+                                        <RowDefinition Height="36"/>
+                                        <RowDefinition Height="36"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Alignment Preset"/>
+                                    <ComboBox x:Name="AutoPresetCombo" Grid.Row="0" Grid.Column="1"/>
+
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Z Elevation Behavior"/>
+                                    <ComboBox x:Name="AutoZModeCombo" Grid.Row="1" Grid.Column="1" SelectionChanged="AutoZModeCombo_Changed"/>
+
+                                    <TextBlock x:Name="AutoManualZLabel" Grid.Row="2" Grid.Column="0" Text="Manual ΔZ Offset"/>
+                                    <TextBox x:Name="AutoManualZBox" Grid.Row="2" Grid.Column="1" Text="0.000"/>
+                                </Grid>
+
+                                <Border Background="#23262E" BorderBrush="#38352E" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <CheckBox x:Name="UseYawHintCheck"
+                                                  Content="Optional: Restrict search to an initial yaw angle window (unchecked = full 360°)"
+                                                  Checked="YawHintCheck_Changed"
+                                                  Unchecked="YawHintCheck_Changed"/>
+                                        <Grid Margin="20,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="130"/>
+                                                <ColumnDefinition Width="95"/>
+                                                <ColumnDefinition Width="20"/>
+                                                <ColumnDefinition Width="120"/>
+                                                <ColumnDefinition Width="95"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Initial Yaw (° CCW)"/>
+                                            <TextBox x:Name="YawHintDegBox" Grid.Column="1" Text="0.0"/>
+                                            <TextBlock Grid.Column="3" Text="± Half-Window (°)"/>
+                                            <TextBox x:Name="YawHalfWindowBox" Grid.Column="4" Text="45.0"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="#23262E" BorderBrush="#38352E" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <CheckBox x:Name="UseSectionBoxCheck" Content="Limit sampling to active 3D view Section Box (when enabled)"/>
+                                        <CheckBox x:Name="UseElevSliceCheck"
+                                                  Content="Optional: Limit sampling to elevation band (Z slice)"
+                                                  Checked="ElevSliceCheck_Changed"
+                                                  Unchecked="ElevSliceCheck_Changed"/>
+                                        <Grid Margin="20,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="85"/>
+                                                <ColumnDefinition Width="105"/>
+                                                <ColumnDefinition Width="20"/>
+                                                <ColumnDefinition Width="85"/>
+                                                <ColumnDefinition Width="105"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="MinElevLabel" Grid.Column="0" Text="Min Z"/>
+                                            <TextBox x:Name="MinElevBox" Grid.Column="1" Text="-50.0"/>
+                                            <TextBlock x:Name="MaxElevLabel" Grid.Column="3" Text="Max Z"/>
+                                            <TextBox x:Name="MaxElevBox" Grid.Column="4" Text="50.0"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Button Content="Compute Auto-Align Preview"
+                                        Style="{StaticResource PrimaryButton}"
+                                        HorizontalAlignment="Left"
+                                        Click="ComputeAutoAlign_Click"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Tab 2: Control Points -->
+                    <TabItem Header="Control Points">
+                        <Grid Margin="10">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                                <TextBlock Text="Control Point Rigid Registration (2+ Matching Pairs)"
+                                           FontSize="14" FontWeight="SemiBold" Foreground="#E5C983"/>
+                                <TextBlock Text="Pick matching landmarks directly in Revit (Moving point first, then matching Anchor point) or enter XYZ coordinates."
+                                           TextWrapping="Wrap" FontSize="12" Foreground="#B5B2A8" Margin="0,3,0,0"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                <Button Content="Pick Pair in Revit..." Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" Click="PickPairInRevit_Click"/>
+                                <Button Content="Add Manual Pair" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="AddManualPair_Click"/>
+                                <Button Content="Remove Selected" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="RemoveSelectedPair_Click"/>
+                                <Button Content="Clear All" Style="{StaticResource SecondaryButton}" Click="ClearPairs_Click"/>
+                            </StackPanel>
+
+                            <DataGrid x:Name="ControlPointsGrid"
+                                      Grid.Row="2"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      Background="#16181D"
+                                      RowBackground="#1F2229"
+                                      AlternatingRowBackground="#252830"
+                                      Foreground="#FCFBF8"
+                                      GridLinesVisibility="Horizontal"
+                                      BorderBrush="#38352E">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Pair" Binding="{Binding Label}" Width="65"/>
+                                    <DataGridTextColumn Header="Moving X" Binding="{Binding MovingX, StringFormat=F3}" Width="*"/>
+                                    <DataGridTextColumn Header="Moving Y" Binding="{Binding MovingY, StringFormat=F3}" Width="*"/>
+                                    <DataGridTextColumn Header="Moving Z" Binding="{Binding MovingZ, StringFormat=F3}" Width="*"/>
+                                    <DataGridTextColumn Header="Anchor X" Binding="{Binding AnchorX, StringFormat=F3}" Width="*"/>
+                                    <DataGridTextColumn Header="Anchor Y" Binding="{Binding AnchorY, StringFormat=F3}" Width="*"/>
+                                    <DataGridTextColumn Header="Anchor Z" Binding="{Binding AnchorZ, StringFormat=F3}" Width="*"/>
+                                    <DataGridTextColumn Header="Residual" Binding="{Binding ResidualDisplay}" IsReadOnly="True" Width="75"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,10,0,0">
+                                <TextBlock Text="Z Mode:" Margin="0,0,8,0"/>
+                                <ComboBox x:Name="ControlPointsZModeCombo" Width="170" Margin="0,0,12,0"/>
+                                <Button Content="Solve from Control Points" Style="{StaticResource PrimaryButton}" Click="SolveControlPoints_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- Tab 3: Manual / .alignment.json -->
+                    <TabItem Header="Manual / Import JSON">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10">
+                            <StackPanel>
+                                <TextBlock Text="Manual Rigid Transform"
+                                           FontSize="14" FontWeight="SemiBold" Foreground="#E5C983" Margin="0,0,0,4"/>
+                                <TextBlock Text="Enter an explicit yaw rotation (CCW around +Z) and XYZ translation, or import an approved .alignment.json report from AV Snap Desktop Studio."
+                                           TextWrapping="Wrap" FontSize="12" Foreground="#B5B2A8" Margin="0,0,0,12"/>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="175"/>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="36"/>
+                                        <RowDefinition Height="36"/>
+                                        <RowDefinition Height="36"/>
+                                        <RowDefinition Height="36"/>
+                                        <RowDefinition Height="36"/>
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Yaw Rotation (° CCW)"/>
+                                    <TextBox x:Name="ManualYawBox" Grid.Row="0" Grid.Column="1" Text="0.000"/>
+
+                                    <TextBlock x:Name="ManualDxLabel" Grid.Row="1" Grid.Column="0" Text="Translation ΔX"/>
+                                    <TextBox x:Name="ManualDxBox" Grid.Row="1" Grid.Column="1" Text="0.000"/>
+
+                                    <TextBlock x:Name="ManualDyLabel" Grid.Row="2" Grid.Column="0" Text="Translation ΔY"/>
+                                    <TextBox x:Name="ManualDyBox" Grid.Row="2" Grid.Column="1" Text="0.000"/>
+
+                                    <TextBlock x:Name="ManualDzLabel" Grid.Row="3" Grid.Column="0" Text="Translation ΔZ"/>
+                                    <TextBox x:Name="ManualDzBox" Grid.Row="3" Grid.Column="1" Text="0.000"/>
+
+                                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Rotation Pivot"/>
+                                    <ComboBox x:Name="ManualPivotCombo" Grid.Row="4" Grid.Column="1"/>
+                                </Grid>
+
+                                <Button Content="Preview Manual Transform"
+                                        Style="{StaticResource PrimaryButton}"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,0,0,16"
+                                        Click="PreviewManualTransform_Click"/>
+
+                                <Border Background="#23262E" BorderBrush="#38352E" BorderThickness="1" CornerRadius="6" Padding="12">
+                                    <StackPanel>
+                                        <TextBlock Text="AV SNAP .ALIGNMENT.JSON INTEROP" FontSize="11" FontWeight="SemiBold" Foreground="#E5C983" Margin="0,0,0,6"/>
+                                        <CheckBox x:Name="InvertImportedJsonCheck"
+                                                  Content="Invert imported matrix (use when desktop session used opposite Anchor/Moving direction)"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <Button Content="Import .alignment.json..." Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Click="ImportJson_Click"/>
+                                            <Button Content="Export .alignment.json..." Style="{StaticResource SecondaryButton}" Click="ExportJson_Click"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+                </TabControl>
+            </Border>
+        </Grid>
+
+        <!-- Bottom Preview / QA Summary + Commit Controls -->
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Margin="0,12,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="StatusBadgeBorder" Grid.Column="0" Background="#2A2D36" CornerRadius="4" Padding="8,3" Margin="0,0,10,0">
+                        <TextBlock x:Name="StatusBadgeText" Text="READY" FontSize="11" FontWeight="Bold" Foreground="#E5C983"/>
+                    </Border>
+                    <TextBlock x:Name="QaSummaryText"
+                               Grid.Column="1"
+                               Text="Select datasets and compute or enter a rigid transform to preview before applying."
+                               TextWrapping="Wrap"
+                               FontSize="12"
+                               Foreground="#FCFBF8"/>
+                    <TextBlock x:Name="UnitsIndicatorText" Grid.Column="2" Text="Units: ft" FontSize="11" Foreground="#B5B2A8" Margin="10,0,0,0"/>
+                </Grid>
+
+                <TextBlock x:Name="TransformDetailsText"
+                           Grid.Row="1"
+                           Text=""
+                           FontSize="11.5"
+                           Foreground="#C8C4B8"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,10"/>
+
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button x:Name="UndoLastButton"
+                            Grid.Column="0"
+                            Content="Undo Last Snap"
+                            Style="{StaticResource SecondaryButton}"
+                            Click="UndoLast_Click"/>
+
+                    <Button Grid.Column="2"
+                            Content="Close"
+                            Style="{StaticResource SecondaryButton}"
+                            Margin="0,0,8,0"
+                            Click="Close_Click"/>
+
+                    <Button x:Name="ApplyButton"
+                            Grid.Column="3"
+                            Content="Apply Alignment to Revit"
+                            Style="{StaticResource PrimaryButton}"
+                            IsEnabled="False"
+                            Click="ApplyAlignment_Click"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
