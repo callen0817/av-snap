@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased — alignment correctness and AV Suite studio
+## 1.0.0 — Standalone Windows Desktop App & Revit 2024–Current Add-In
 
+- Package standalone 64-bit Windows desktop application as both an Inno Setup installer (`AV-Snap-Windows-x64-Setup.exe`) and portable archive (`AV-Snap-Windows-x64-Portable.zip`) with native GUI subsystem, multi-resolution Windows icon, end-to-end silent install/smoke-test/uninstall verification in CI, and automated GitHub Releases with SHA-256 checksums.
+- Add optional native C# Revit 2024–current add-in (`revit-addin/`) under the shared **AV Tools** ribbon tab (`Snap` panel) supporting two-way Model ↔ Point Cloud alignment and `.alignment.json` interop.
 - Replace per-product IFC placement collapse with one transform per placement root, all-product world-space validation, unchanged original entities, unit conversion, source protection and atomic save.
 - Reject simulated RVT/RCS/RCP input; ingest every E57 scan with pose and supported attributes. Preserve scan structure during native E57 export, with explicit unsupported metadata errors.
 - Add chunked LAS/LAZ I/O and attribute-preserving, validated native export.

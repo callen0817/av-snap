@@ -34,6 +34,8 @@ if sys.platform == 'win32':
     a.binaries = _fixed_binaries
 
 pyz=PYZ(a.pure)
-exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name='AV_Snap',debug=False,icon='logos/av_snap-01.png',
-    bootloader_ignore_signals=False,strip=False,upx=False,console=True,disable_windowed_traceback=False)
+_is_win = sys.platform == 'win32'
+exe=EXE(pyz,a.scripts,[],exclude_binaries=True,name='AV_Snap',debug=False,
+    icon='logos/av_snap.ico' if _is_win else 'logos/av_snap-01.png',
+    bootloader_ignore_signals=False,strip=False,upx=False,console=not _is_win,disable_windowed_traceback=False)
 coll=COLLECT(exe,a.binaries,a.datas,strip=False,upx=False,name='AV_Snap')
