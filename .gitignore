@@ -15,9 +15,11 @@ venv.bak/
 # Build and Packaging
 build/
 dist/
+release/
 revit-addin/**/bin/
 revit-addin/**/obj/
 revit-addin/dist/
+revit-addin/release/
 *.manifest
 *.spec.bak
 *.egg-info/

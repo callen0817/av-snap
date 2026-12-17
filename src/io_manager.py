@@ -128,7 +128,10 @@ class IOManager:
         environment['PYTHONPATH'] = root + os.pathsep + environment.get('PYTHONPATH', '')
         import time
         started = time.monotonic()
-        process = subprocess.Popen(command + list(map(str,args)),env=environment,cwd=root,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+        popen_kwargs = {'env': environment, 'cwd': root, 'stdout': subprocess.PIPE, 'stderr': subprocess.PIPE, 'text': True}
+        if sys.platform == 'win32':
+            popen_kwargs['creationflags'] = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+        process = subprocess.Popen(command + list(map(str,args)), **popen_kwargs)
         try:
             while True:
                 if self._is_cancelled():

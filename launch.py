@@ -12,7 +12,19 @@ def _is_headless():
     )
 
 
+def _ensure_streams():
+    """Windowed (console=False) Windows executables start with stdout/stderr set to None."""
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, 'w', encoding='utf-8')
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, 'w', encoding='utf-8')
+
+
 def main():
+    _ensure_streams()
+    if len(sys.argv)>1 and sys.argv[1]=='--version':
+        from src import __version__
+        print(f'AV Snap {__version__}',flush=True); return 0
     if len(sys.argv)>1 and sys.argv[1]=='--e57-worker':
         from src.e57_worker import main as run
         run(sys.argv[2:]); return 0

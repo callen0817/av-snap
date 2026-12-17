@@ -4,7 +4,22 @@ Artificial Vision's local desktop scan-to-BIM alignment studio. The workflow is 
 
 ## Install and run
 
-Use 64-bit Python 3.12 (tested on Linux). Windows validation is configured in CI but has not been run in this cloud task.
+### Free Windows Desktop Download (Standalone — No Revit or Python Required)
+
+Download the packaged 64-bit Windows application from [GitHub Releases](https://github.com/callen0817/av-snap/releases) or [artificialviz.com/av-suite/av-snap](https://artificialviz.com/av-suite/av-snap):
+
+- **`AV-Snap-Windows-x64-Setup.exe`** — Standard Windows installer (per-user by default, no admin rights required, Start Menu & optional Desktop shortcut, clean uninstall).
+- **`AV-Snap-Windows-x64-Portable.zip`** — Zero-install portable archive (extract and launch `AV_Snap.exe`).
+
+To build and verify the Windows installer and portable ZIP from source on Windows:
+
+```powershell
+.\packaging\windows\package_windows.ps1
+```
+
+### Run from source
+
+Use 64-bit Python 3.12 (tested on Linux and Windows CI).
 
 ```sh
 python -m venv .venv
